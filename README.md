@@ -4,6 +4,7 @@ Add some extra features to Pundit.
 
 - Custom exceptions
 - Manage required or permitted params from within your policy classes
+- Declare policy predicates in one line with `permits`
 
 ## Installation
 
@@ -69,6 +70,40 @@ class SomeController < ApplicationController
   end
 end
 ```
+
+## Declaring predicates with `permits`
+
+Extend `Pundit::Plus::Permits` in a policy to declare predicates instead of writing each method.
+It works on its own: `require "pundit/plus/permits"` loads it without the rest of Pundit::Plus.
+
+```ruby
+class PostPolicy < ApplicationPolicy
+  extend Pundit::Plus::Permits
+
+  permits :index?, :show?, able_to: [:read, Post]
+
+  permits :update?, :destroy?, when: :author?
+
+  private
+
+  def actor
+    user
+  end
+
+  def author?
+    record.author == user
+  end
+end
+```
+
+- `able_to: [verb, subject]` answers with `actor.can?(verb, subject)`. Define `actor` in any policy
+  that uses it.
+- `when: :predicate` answers with that predicate, private or inherited, and follows a subclass
+  override of it.
+- A predicate the policy defines with `def` wins over its declaration, and a declaration wins over a
+  method inherited from a parent policy.
+- `PostPolicy.declared_abilities` returns each declared predicate's condition, inherited ones
+  included, as a frozen hash.
 
 ## Development
 
