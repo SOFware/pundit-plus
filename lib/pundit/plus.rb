@@ -3,6 +3,7 @@
 require_relative "plus/version"
 require_relative "plus/custom_exception"
 require_relative "plus/authorization"
+require_relative "plus/permits"
 
 module Pundit
   module Plus
